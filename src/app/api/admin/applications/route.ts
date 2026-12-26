@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
-import { getAllApplications, clearAllApplications } from "@/lib/applicationsStore";
+import { getAllApplications } from "@/lib/applicationsStore";
 
 export const dynamic = "force-dynamic";
 
@@ -10,13 +10,6 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const clear = searchParams.get("clear");
-
-  if (clear === "true") {
-    const freshData = await clearAllApplications();
-    return NextResponse.json({ ok: true, data: freshData });
-  }
-
   const search = searchParams.get("search")?.toLowerCase() || "";
   const statusFilter = searchParams.get("status") || "All";
   const curriculumFilter = searchParams.get("curriculum") || "All";

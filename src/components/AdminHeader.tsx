@@ -1,20 +1,16 @@
 "use client";
 
 import Logo from "./Logo";
-import { ShieldCheck, LogOut, RefreshCw, Download, UserCheck } from "lucide-react";
+import { ShieldCheck, LogOut, Download, UserCheck } from "lucide-react";
 
 interface AdminHeaderProps {
   onLogout: () => void;
-  onResetData: () => void;
   onExportCSV: () => void;
-  isResetting?: boolean;
 }
 
 export default function AdminHeader({
   onLogout,
-  onResetData,
   onExportCSV,
-  isResetting = false,
 }: AdminHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-deep/90 backdrop-blur-md">
@@ -37,16 +33,6 @@ export default function AdminHeader({
           >
             <Download className="h-3.5 w-3.5 text-gold" />
             <span>Export CSV</span>
-          </button>
-
-          <button
-            onClick={onResetData}
-            disabled={isResetting}
-            title="Delete all applications"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-mist transition hover:border-white/30 hover:bg-white/10 hover:text-snow disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isResetting ? "animate-spin" : ""}`} />
-            <span>Clear All Data</span>
           </button>
 
           <div className="h-6 w-px bg-white/10 hidden sm:block" />
