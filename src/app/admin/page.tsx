@@ -103,11 +103,15 @@ export default function AdminDashboardPage() {
     router.replace("/admin/login");
   };
 
-  // Handle reset data
+  // Handle clear-all data
   const handleResetData = async () => {
-    if (confirm("Reset applications data to default sample records?")) {
+    if (
+      confirm(
+        "Delete ALL applications permanently? This removes every record and cannot be undone."
+      )
+    ) {
       setIsResetting(true);
-      await fetch("/api/admin/applications?reset=true");
+      await fetch("/api/admin/applications?clear=true");
       await fetchApplications();
       setIsResetting(false);
     }

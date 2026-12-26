@@ -32,99 +32,6 @@ export interface StudentApplication {
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "applications.json");
 
-const SAMPLE_APPLICATIONS: StudentApplication[] = [
-  {
-    id: "APP-1001",
-    name: "Kavindu Perera",
-    email: "kavindu.perera@gmail.com",
-    contactNumber: "+94 77 123 4567",
-    age: "17",
-    schoolOrBusiness: "Ananda College, Colombo",
-    city: "Colombo",
-    guardianDetails: "Sunil Perera (Father) - +94 71 987 6543",
-    curriculum: "Edexcel (UK Curriculum)",
-    subjects: ["Information Technology (A/L)", "Computer Science"],
-    learningMode: "Online",
-    classType: "Individual",
-    additionalNotes: "Looking for intensive exam preparation for May/June series.",
-    status: "Pending",
-    adminNotes: "Scheduled initial consultation call via WhatsApp.",
-    submittedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-  },
-  {
-    id: "APP-1002",
-    name: "Dilini Fernando",
-    email: "dilini.f@hotmail.com",
-    contactNumber: "+94 76 890 1234",
-    age: "16",
-    schoolOrBusiness: "Visakha Vidyalaya",
-    city: "Colombo",
-    guardianDetails: "Nirosha Fernando (Mother) - +94 77 456 7890",
-    curriculum: "Local Curriculum (English Medium)",
-    subjects: ["ICT (GCE O/L)", "Spoken English & Communication"],
-    learningMode: "Physical / In-Person",
-    classType: "Small Group",
-    additionalNotes: "Wants weekend morning sessions if possible.",
-    status: "Under Review",
-    adminNotes: "Assigned to Senior ICT Lecturer.",
-    submittedAt: new Date(Date.now() - 3600000 * 24 * 2).toISOString(),
-  },
-  {
-    id: "APP-1003",
-    name: "Tariq Mansoor",
-    email: "tariq.mansoor@techcorp.lk",
-    contactNumber: "+94 75 333 4444",
-    age: "24",
-    schoolOrBusiness: "Software Developer at CyberSoft",
-    city: "Kandy",
-    guardianDetails: "N/A (Self-sponsored)",
-    curriculum: "Professional & Corporate Programs",
-    subjects: ["AI Literacy & Prompt Engineering", "Business & Career Consultancy"],
-    learningMode: "Online",
-    classType: "Individual",
-    additionalNotes: "Interested in AI prompt engineering certification.",
-    status: "Enrolled",
-    adminNotes: "Batch #4 confirmed. Payment received.",
-    submittedAt: new Date(Date.now() - 3600000 * 24 * 5).toISOString(),
-  },
-  {
-    id: "APP-1004",
-    name: "Senuri Jayasinghe",
-    email: "senuri.j@yahoo.com",
-    contactNumber: "+94 71 555 6677",
-    age: "15",
-    schoolOrBusiness: "Gateway College",
-    city: "Negombo",
-    guardianDetails: "Dr. K. Jayasinghe - +94 77 222 3344",
-    curriculum: "Cambridge (UK Curriculum)",
-    subjects: ["English Literature", "English Language"],
-    learningMode: "Hybrid",
-    classType: "Individual",
-    additionalNotes: "Focusing on essay writing structure for IGCSE.",
-    status: "Approved",
-    adminNotes: "Tutor assigned. First class starting Monday.",
-    submittedAt: new Date(Date.now() - 3600000 * 24 * 7).toISOString(),
-  },
-  {
-    id: "APP-1005",
-    name: "Rohan De Silva",
-    email: "rohan.desilva@outlook.com",
-    contactNumber: "+94 78 999 1122",
-    age: "18",
-    schoolOrBusiness: "St. Peter's College",
-    city: "Colombo",
-    guardianDetails: "Priyanthi De Silva - +94 76 111 2233",
-    curriculum: "Local Curriculum (English Medium)",
-    subjects: ["General English (GCE A/L)", "Information Technology (A/L)"],
-    learningMode: "Online",
-    classType: "Small Group",
-    additionalNotes: "",
-    status: "Contacted",
-    adminNotes: "Sent course brochure and fee structure.",
-    submittedAt: new Date(Date.now() - 3600000 * 24 * 10).toISOString(),
-  },
-];
-
 let memoryStore: StudentApplication[] | null = null;
 
 // Helper to map DB row object to StudentApplication
@@ -170,8 +77,7 @@ function mapDbRowToApp(row: any): StudentApplication {
 
 // Local JSON File operations
 // NOTE: the fallback store starts EMPTY on purpose — production must only ever
-// show real submissions, never demo/sample data. (Sample data is still available
-// on demand via resetToSampleData() for local development.)
+// show real submissions, never demo/sample data.
 function ensureLocalDataFile(): StudentApplication[] {
   try {
     if (!fs.existsSync(DATA_DIR)) {
@@ -366,36 +272,12 @@ export async function deleteApplication(id: string): Promise<boolean> {
   return true;
 }
 
-export async function resetToSampleData(): Promise<StudentApplication[]> {
-  // Clear MySQL table & seed sample applications
+// Permanently deletes ALL applications from both MySQL and the local JSON
+// store. Used by the admin "Clear All Data" action to remove test records
+// before going live. Never re-seeds demo/sample data.
+export async function clearAllApplications(): Promise<StudentApplication[]> {
   await executeQuery("TRUNCATE TABLE student_applications");
-  for (const sample of SAMPLE_APPLICATIONS) {
-    await executeQuery(
-      `INSERT INTO student_applications 
-       (id, name, email, contact_number, age, school_or_business, city, guardian_details, curriculum, subjects, learning_mode, class_type, additional_notes, status, admin_notes, submitted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        sample.id,
-        sample.name,
-        sample.email,
-        sample.contactNumber,
-        sample.age,
-        sample.schoolOrBusiness,
-        sample.city,
-        sample.guardianDetails,
-        sample.curriculum,
-        JSON.stringify(sample.subjects),
-        sample.learningMode,
-        sample.classType,
-        sample.additionalNotes,
-        sample.status,
-        sample.adminNotes,
-        new Date(sample.submittedAt),
-      ]
-    );
-  }
-
-  memoryStore = [...SAMPLE_APPLICATIONS];
+  memoryStore = [];
   writeLocalDataFile(memoryStore);
   return memoryStore;
 }

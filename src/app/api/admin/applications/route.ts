@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
-import { getAllApplications, resetToSampleData } from "@/lib/applicationsStore";
+import { getAllApplications, clearAllApplications } from "@/lib/applicationsStore";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +10,10 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const reset = searchParams.get("reset");
+  const clear = searchParams.get("clear");
 
-  if (reset === "true") {
-    const freshData = await resetToSampleData();
+  if (clear === "true") {
+    const freshData = await clearAllApplications();
     return NextResponse.json({ ok: true, data: freshData });
   }
 

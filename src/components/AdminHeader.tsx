@@ -42,11 +42,11 @@ export default function AdminHeader({
           <button
             onClick={onResetData}
             disabled={isResetting}
-            title="Reset Mock Data"
+            title="Delete all applications"
             className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-mist transition hover:border-white/30 hover:bg-white/10 hover:text-snow disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isResetting ? "animate-spin" : ""}`} />
-            <span>Reset Demo Data</span>
+            <span>Clear All Data</span>
           </button>
 
           <div className="h-6 w-px bg-white/10 hidden sm:block" />
