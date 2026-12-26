@@ -65,7 +65,6 @@ export default function AdminDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [curriculumFilter, setCurriculumFilter] = useState<string>("All");
   const [selectedApp, setSelectedApp] = useState<StudentApplication | null>(null);
-  const [isResetting, setIsResetting] = useState(false);
 
   // Fetch applications & auth check
   const fetchApplications = useCallback(async () => {
@@ -103,19 +102,6 @@ export default function AdminDashboardPage() {
     router.replace("/admin/login");
   };
 
-  // Handle clear-all data
-  const handleResetData = async () => {
-    if (
-      confirm(
-        "Delete ALL applications permanently? This removes every record and cannot be undone."
-      )
-    ) {
-      setIsResetting(true);
-      await fetch("/api/admin/applications?clear=true");
-      await fetchApplications();
-      setIsResetting(false);
-    }
-  };
 
   // Update status or notes
   const handleUpdateStatus = async (
@@ -222,9 +208,7 @@ export default function AdminDashboardPage() {
       {/* Admin Navbar */}
       <AdminHeader
         onLogout={handleLogout}
-        onResetData={handleResetData}
         onExportCSV={handleExportCSV}
-        isResetting={isResetting}
       />
 
       {/* Main Content Area */}
