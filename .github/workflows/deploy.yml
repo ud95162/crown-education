@@ -73,6 +73,13 @@ jobs:
 
             # (Re)start under PM2 on port 3002 with production env
             cd "$APP_DIR"
+            # The Next.js standalone server does not read .env files itself,
+            # so load the production env into the shell before starting PM2.
+            if [ -f .env.production ]; then
+              set -a
+              . ./.env.production
+              set +a
+            fi
             pm2 delete crown-education >/dev/null 2>&1 || true
-            PORT=3002 NODE_ENV=production pm2 start server.js --name crown-education
+            PORT=3002 NODE_ENV=production pm2 start server.js --name crown-education --update-env
             pm2 save
