@@ -169,24 +169,27 @@ function mapDbRowToApp(row: any): StudentApplication {
 }
 
 // Local JSON File operations
+// NOTE: the fallback store starts EMPTY on purpose — production must only ever
+// show real submissions, never demo/sample data. (Sample data is still available
+// on demand via resetToSampleData() for local development.)
 function ensureLocalDataFile(): StudentApplication[] {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     if (!fs.existsSync(DATA_FILE)) {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(SAMPLE_APPLICATIONS, null, 2), "utf-8");
-      return SAMPLE_APPLICATIONS;
+      fs.writeFileSync(DATA_FILE, JSON.stringify([], null, 2), "utf-8");
+      return [];
     }
     const fileContent = fs.readFileSync(DATA_FILE, "utf-8");
     const parsed = JSON.parse(fileContent);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
   } catch (err) {
     console.error("Local data file error:", err);
   }
-  return SAMPLE_APPLICATIONS;
+  return [];
 }
 
 function writeLocalDataFile(apps: StudentApplication[]): void {
