@@ -64,10 +64,8 @@ jobs:
             APP_DIR=/var/www/crown-education
             mkdir -p "$APP_DIR"
 
-            # Wipe old build but KEEP the production env files and the data
-            # store (the JSON fallback that holds submissions when MySQL is
-            # unavailable — without this it would be erased on every deploy).
-            find "$APP_DIR" -mindepth 1 -maxdepth 1 ! -name '.env.production' ! -name '.env' ! -name '.env.local' ! -name 'data' -exec rm -rf {} +
+            # Wipe old build but KEEP the production env file
+            find "$APP_DIR" -mindepth 1 -maxdepth 1 ! -name '.env.production' ! -name '.env' ! -name '.env.local' -exec rm -rf {} +
 
             # Extract the new standalone build
             tar -xzf /tmp/crown-education-deploy/release.tar.gz -C "$APP_DIR"
@@ -75,13 +73,6 @@ jobs:
 
             # (Re)start under PM2 on port 3002 with production env
             cd "$APP_DIR"
-            # The Next.js standalone server does not read .env files itself,
-            # so load the production env into the shell before starting PM2.
-            if [ -f .env.production ]; then
-              set -a
-              . ./.env.production
-              set +a
-            fi
             pm2 delete crown-education >/dev/null 2>&1 || true
-            PORT=3002 NODE_ENV=production pm2 start server.js --name crown-education --update-env
+            PORT=3002 NODE_ENV=production pm2 start server.js --name crown-education
             pm2 save
